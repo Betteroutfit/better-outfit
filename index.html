@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Better Outfit | Katalog Fashion</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#171717}
+    header{background:#111;color:#fff;padding:18px 16px 16px}
+    .top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:25px;font-weight:800;letter-spacing:1px}
+    .tagline{font-size:12px;color:#ccc;margin-top:4px}
+    .cart{font-size:13px;border:1px solid #555;padding:9px 12px;border-radius:20px}
+    .search-wrap{max-width:1100px;margin:16px auto 0}
+    #search{width:100%;padding:14px 16px;border:0;border-radius:8px;font-size:15px;outline:none}
+    .hero{max-width:1100px;margin:16px auto;background:#f6df35;color:#171717;padding:22px 20px;border-radius:8px}
+    .hero small{font-weight:bold;letter-spacing:1.5px}
+    .hero h1{margin:8px 0;font-size:clamp(23px,5vw,36px)}
+    .hero p{margin:0;font-size:14px}
+    main{max-width:1100px;margin:18px auto;padding:0 12px}
+    .section-title{font-size:18px;margin:22px 2px 12px}
+    .categories{display:flex;gap:9px;overflow-x:auto;padding:2px 0 12px}
+    .category{white-space:nowrap;border:1px solid #ddd;background:#fff;border-radius:6px;padding:11px 17px;cursor:pointer}
+    .category.active{background:#111;color:#fff;border-color:#111}
+    .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{background:#fff;border-radius:7px;overflow:hidden;box-shadow:0 1px 5px #0000000d}
+    .card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee;display:block}
+    .info{padding:11px}
+    .name{font-size:14px;font-weight:600;line-height:1.4;min-height:39px}
+    .price{font-weight:700;margin:7px 0 10px}
+    .buy{display:block;text-align:center;text-decoration:none;background:#111;color:#fff;padding:10px 8px;border-radius:5px;font-size:13px}
+    .empty{grid-column:1/-1;text-align:center;padding:35px 10px;color:#666;background:white;border-radius:8px}
+    footer{text-align:center;background:#111;color:#ccc;padding:22px 12px;margin-top:28px;font-size:12px;line-height:1.7}
+    @media(min-width:650px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:32px}.info{padding:14px}.name{font-size:15px}}
+    @media(min-width:900px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <div class="brand">BETTER OUTFIT</div>
+        <div class="tagline">Find your style. Wear your confidence.</div>
+      </div>
+      <div class="cart">KATALOG</div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Cari nama produk..." aria-label="Cari produk">
+    </div>
+  </header>
+
+  <section class="hero">
+    <small>BETTER OUTFIT COLLECTION</small>
+    <h1>Upgrade Your Everyday Style</h1>
+    <p>Temukan outfit favoritmu untuk setiap kesempatan.</p>
+  </section>
+
+  <main>
+    <h2 class="section-title">Kategori Produk</h2>
+    <nav class="categories" id="categories">
+      <button class="category active" data-category="Semua">Semua</button>
+      <button class="category" data-category="Hoodie">Hoodie</button>
+      <button class="category" data-category="Jaket">Jaket</button>
+      <button class="category" data-category="Kaos">Kaos</button>
+      <button class="category" data-category="Celana">Celana</button>
+    </nav>
+
+    <h2 class="section-title">Produk Pilihan</h2>
+    <section class="products" id="products"></section>
+  </main>
+
+  <footer>
+    <strong>BETTER OUTFIT</strong><br>
+    Katalog fashion pilihanmu.<br>
+    Hubungi kami melalui tombol produk untuk bertanya atau memesan.
+  </footer>
+
+  <script>
+    // Ganti nomor di bawah dengan nomor WhatsApp toko.
+    // Gunakan format 62, tanpa tanda + atau angka 0 di depan.
+    const whatsappNumber = "6281234567890";
+
+    const products = [
+      {name:"Hoodie Basic Black",category:"Hoodie",price:125000,image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=700"},
+      {name:"Jaket Casual",category:"Jaket",price:175000,image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=700"},
+      {name:"Kaos Oversize",category:"Kaos",price:85000,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700"},
+      {name:"Celana Casual",category:"Celana",price:150000,image:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=700"},
+      {name:"Hoodie Streetwear",category:"Hoodie",price:145000,image:"https://images.unsplash.com/photo-1578681994506-b8f463449011?w=700"},
+      {name:"Jaket Harian",category:"Jaket",price:190000,image:"https://images.unsplash.com/photo-1592878904946-b3cd8ae243d0?w=700"}
+    ];
+
+    let activeCategory = "Semua";
+    const productArea = document.getElementById("products");
+    const searchInput = document.getElementById("search");
+
+    function rupiah(value){
+      return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value);
+    }
+
+    function renderProducts(){
+      const keyword = searchInput.value.toLowerCase().trim();
+      const filtered = products.filter(product =>
+        (activeCategory === "Semua" || product.category === activeCategory) &&
+        product.name.toLowerCase().includes(keyword)
+      );
+
+      productArea.innerHTML = "";
+      if(!filtered.length){
+        productArea.innerHTML = '<div class="empty">Produk tidak ditemukan.</div>';
+        return;
+      }
+
+      filtered.forEach(product => {
+        const message = encodeURIComponent("Halo Better Outfit, saya tertarik dengan produk " + product.name + ".");
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" loading="lazy">
+          <div class="info">
+            <div class="name">${product.name}</div>
+            <div class="price">${rupiah(product.price)}</div>
+            <a class="buy" href="https://wa.me/${whatsappNumber}?text=${message}" target="_blank" rel="noopener">Tanya / Pesan</a>
+          </div>`;
+        productArea.appendChild(card);
+      });
+    }
+
+    document.getElementById("categories").addEventListener("click",event=>{
+      const button = event.target.closest("button[data-category]");
+      if(!button) return;
+      activeCategory = button.dataset.category;
+      document.querySelectorAll(".category").forEach(item=>item.classList.toggle("active",item===button));
+      renderProducts();
+    });
+
+    searchInput.addEventListener("input",renderProducts);
+    renderProducts();
+  </script>
+</body>
+</html>
